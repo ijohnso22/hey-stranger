@@ -1,25 +1,36 @@
 {
   "expo": {
-    "name": "hs-tmp",
-    "slug": "hs-tmp",
-    "version": "1.0.0",
+    "name": "Hey Stranger",
+    "slug": "hey-stranger",
+    "scheme": "heystranger",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#F93201" },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.heystranger.app",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID to keep your relationship notes private.",
+        "NSContactsUsageDescription": "Hey Stranger only receives the individual contacts you choose to add."
+      }
     },
     "android": {
+      "package": "com.heystranger.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F93201",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundImage": "./assets/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-font",
+      ["expo-notifications", { "color": "#F93201" }],
+      ["expo-contacts", { "contactsPermission": "Hey Stranger only receives the individual contacts you choose to add." }],
+      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to keep your relationship notes private." }]
+    ]
   }
 }
