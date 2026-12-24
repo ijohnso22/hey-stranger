@@ -37,7 +37,8 @@
     "web": "expo start --web",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:web": "expo export -p web"
+    "build:web": "expo export -p web",
+    "build:pwa": "expo export -p web && node scripts/prepare-preview.mjs"
   },
   "private": true
 }

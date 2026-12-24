@@ -14,6 +14,9 @@
 - Insights ("Lately"): this week/month, orbit view with list alternative, gone quiet, coming up, 12-week grid. No scores or streaks.
 - Settings: schedule, mode, tone, privacy, app lock, look, circles, export, remove sample data, delete everything.
 
+## Added 2026-12-24
+- Installable web app (manifest, icons, offline service worker, tel:/sms: hand-off), auto-deployed to GitHub Pages from `main`. Offline launch verified in a browser; **not yet verified on the founder's iPhone**.
+
 ## Tested
 - 42 unit tests (vitest) on the engine: eligibility edge cases, all modes, 600 contacts, time-fit, queue, learned durations, schedule incl. DST + quiet hours, note extraction, notification copy, birthdays.
 - Automated browser walkthrough (Playwright, 390×844) of every screen and main flow incl. reload persistence, theme switch, sample-data removal. No console errors.

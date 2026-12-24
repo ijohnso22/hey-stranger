@@ -12,3 +12,4 @@
 - **D10 I've Got Time never shows a countdown** and, when time runs out, says so once and steps back. Estimates are "a guide, never a timer".
 - **D11 Brand follows the founder's icon** (red #F93201, cream #FDF7E7). Default theme B "Hello"; A and C kept as options pending the founder's pick. Buttons use a deepened red (#D9330B) for legible text.
 - **D12 No paywall, accounts, analytics or trackers in the MVP.**
+- **D13 First phone distribution is a Home Screen web app on GitHub Pages** (public URL, founder approved). No cost, no Apple account, updates on push. Trade-off: no reminder notifications until a native build or a push server exists.
