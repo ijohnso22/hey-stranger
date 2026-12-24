@@ -10,6 +10,7 @@ import { permissionStatus, requestPermission, sendTest } from '../services/notif
 import { confirm, notify } from '../services/comms';
 import { BRAND } from '../config/brand';
 import { useDialog } from '../ui/Dialog';
+import { inPreviewFrame } from '../services/platform';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -91,13 +92,18 @@ export default function Settings() {
 
   const doExport = async () => {
     const json = exportJSON();
-    if (web) {
+    if (web && !inPreviewFrame) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      a.download = 'hey-stranger-export.json';
+      a.click();
+    } else if (web) {
       useDialog.getState().show({ title: 'Export', message: 'On the phone this opens the share sheet so you can save or send the file. In the browser preview you can copy it instead.', copy: json });
     } else await Share.share({ message: json, title: 'Hey Stranger export' });
   };
   const toggleLock = async (on: boolean) => {
     if (!on) return s.updateSettings({ appLock: false });
-    if (web) return notify('Not available in the browser preview', 'App lock uses Face ID or your passcode on the phone.');
+    if (web) return notify('Not available in the web app', 'App lock needs the App Store version. Your phone’s own lock still protects the app.');
     const r = await LocalAuthentication.authenticateAsync({ promptMessage: `Lock ${BRAND.name}` });
     if (r.success) s.updateSettings({ appLock: true });
     else notify('Couldn’t turn on app lock', 'Set up Face ID, Touch ID or a passcode on this device first.');
@@ -111,7 +117,7 @@ export default function Settings() {
       <Section label="Reminders" style={{ marginTop: 8 }}>
         {perm !== 'granted' && (
           <View style={{ backgroundColor: t.tint, borderRadius: 12, padding: 16, marginBottom: 16, gap: 10 }}>
-            <T>{web ? 'Reminders run on the phone. This browser preview can’t send them.' : perm === 'denied' ? 'Notifications are turned off for this app. Turn them on in your phone’s Settings to get reminders.' : 'Allow notifications so a gentle nudge can reach you. Nothing else is ever sent.'}</T>
+            <T>{web ? 'Reminder notifications aren’t available in the web app yet. Everything else works — open the app when you have a moment, or use “I’ve got…”.' : perm === 'denied' ? 'Notifications are turned off for this app. Turn them on in your phone’s Settings to get reminders.' : 'Allow notifications so a gentle nudge can reach you. Nothing else is ever sent.'}</T>
             {perm === 'undetermined' && <Btn small title="Allow notifications" onPress={async () => { await requestPermission(); setPerm(await permissionStatus()); }} style={{ alignSelf: 'flex-start' }} />}
           </View>
         )}

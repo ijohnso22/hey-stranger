@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { inPreviewFrame } from '../services/platform';
 import { Feather } from '@expo/vector-icons';
 import { useStore } from '../data/store';
 import { Outcome } from '../domain/types';
@@ -62,7 +63,7 @@ export default function Log({ navigation, route }: ScreenProps<'Log'>) {
     <Screen footer={<Btn title={editing ? 'Save changes' : outcome === 'didnt' ? 'Okay — maybe tomorrow' : 'Save'} disabled={!outcome} onPress={save} />}>
       <Header onBack={navigation.goBack} backIcon="x" />
       <T v="title" accessibilityRole="header">{editing ? `Edit conversation with ${person.firstName}` : via ? `Did you reach ${person.firstName}?` : `You and ${person.firstName}`}</T>
-      {!editing && via && <T v="caption" style={{ marginTop: 6 }}>{Platform.OS === 'web' ? 'Browser preview: no call or text was actually placed. On the phone this screen is waiting when you hang up.' : 'Only you can say — the app can’t see your calls or messages.'}</T>}
+      {!editing && via && <T v="caption" style={{ marginTop: 6 }}>{inPreviewFrame ? 'Preview: no call or text was actually placed. On your phone this screen is waiting when you hang up.' : 'Only you can say — the app can’t see your calls or messages.'}</T>}
       <Section>
         <Chips options={OUTCOMES} value={outcome} onChange={setOutcome} />
       </Section>
