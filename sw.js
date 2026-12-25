@@ -1,0 +1,11 @@
+const CACHE = 'hey-stranger-67e9ac1fb2';
+const FILES = ["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","app-65a85a2d8fc64575c0ec703bfc65bd5e.js","app-f6f6438d6ccf3f74362218bac7c0f83c.js","assets/node_modules_react_navigation_elements_lib_module_assets_back_icon.35ba0eaec5a4f5ed12ca16fabeae451d.png","assets/node_modules_react_navigation_elements_lib_module_assets_back_icon_mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png","assets/node_modules_react_navigation_elements_lib_module_assets_clear_icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png","assets/node_modules_react_navigation_elements_lib_module_assets_close_icon.808e1b1b9b53114ec2838071a7e6daa7.png","assets/node_modules_react_navigation_elements_lib_module_assets_search_icon.286d67d3f74808a60a78d3ebf1a5fb57.png","assets/node_modules_expo_google_fonts_newsreader_400Regular_Newsreader_400Regular.b1d919187d5645f84124ef065868ba9e.ttf","assets/node_modules_expo_google_fonts_newsreader_500Medium_Newsreader_500Medium.df89e83cfd4e37176dda53076a01b3b7.ttf","assets/node_modules_expo_google_fonts_newsreader_400Regular_Italic_Newsreader_400Regular_Italic.f7b81d92eb42d85de96b6dc1c72d2c36.ttf","assets/node_modules_expo_vector_icons_build_vendor_react_native_vector_icons_Fonts_Feather.ca4b48e04dc1ce10bfbddb262c8b835f.ttf","assets/assets_icon.77dd3097eb7a0cb1b6a62c9039374ef3.png"];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const req = e.request.mode === 'navigate' ? './' : e.request;
+  // Network first for the page itself so updates arrive; cache first for hashed assets.
+  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).then((r) => { caches.open(CACHE).then((c) => c.put('./', r.clone())); return r; }).catch(() => caches.match('./')));
+  else e.respondWith(caches.match(req).then((hit) => hit || fetch(e.request)));
+});
