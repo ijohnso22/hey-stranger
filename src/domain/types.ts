@@ -2,6 +2,7 @@ export type ID = string;
 export type ISO = string; // ISO-8601 timestamp
 export type Method = 'call' | 'text' | 'video' | 'in_person';
 export type Priority = 'high' | 'normal' | 'low';
+export type LastMethod = 'call' | 'text' | 'in_person';
 export type DayPart = 'morning' | 'afternoon' | 'evening';
 
 export interface Circle { id: ID; name: string }
@@ -21,6 +22,8 @@ export interface Person {
   /** User-entered baseline. Logged interactions take precedence when newer. Never invented. */
   lastContactAt?: ISO;
   lastContactApprox?: boolean;
+  /** How that baseline contact happened, if the user said. */
+  lastContactMethod?: LastMethod;
   priority: Priority;
   /** User's own guess at how long calls usually run, until we have logged data. */
   typicalMinutes?: number;

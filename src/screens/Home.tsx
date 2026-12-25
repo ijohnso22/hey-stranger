@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ctxFrom, useStore } from '../data/store';
 import { buildStates, pick, PersonState, selectable } from '../domain/recommend';
 import { remindersFor } from '../domain/starters';
-import { approxSince, dateLabel } from '../domain/time';
+import { approxSince, dateLabel, lastVerb } from '../domain/time';
 import { Avatar, Btn, Screen, T } from '../ui/kit';
 import { TimeChips } from '../ui/TimeChips';
 import { useTheme } from '../theme/theme';
@@ -133,7 +133,7 @@ export default function Home() {
           <Avatar person={p} size={60} />
           <View style={{ flex: 1 }}>
             {circle && <T v="label">{circle}</T>}
-            {current.lastContactAt && <T v="caption" style={{ marginTop: 2 }}>Last spoke {current.approx ? 'around ' : ''}{dateLabel(current.lastContactAt, now)}</T>}
+            {current.lastContactAt && <T v="caption" style={{ marginTop: 2 }}>{lastVerb(current.lastMethod)} {current.approx ? 'around ' : ''}{dateLabel(current.lastContactAt, now)}</T>}
           </View>
         </View>
         <T v="display" accessibilityRole="header">{p.firstName} {p.lastName ?? ''}</T>

@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { ctxFrom, useStore } from '../data/store';
 import { buildStates } from '../domain/recommend';
 import { estimateDuration } from '../domain/timeFit';
-import { addDays, approxSince, cadenceLabel, dateLabel, localTimeLabel, minutesLabel, relativeDay } from '../domain/time';
+import { addDays, approxSince, cadenceLabel, dateLabel, lastVerb, localTimeLabel, minutesLabel, relativeDay } from '../domain/time';
 import { Outcome } from '../domain/types';
 import { Avatar, Btn, Field, Header, IconBtn, Row, Screen, Section, T } from '../ui/kit';
 import { useTheme } from '../theme/theme';
@@ -95,7 +95,7 @@ export default function PersonDetail({ navigation, route }: ScreenProps<'Person'
       )}
 
       <Section label="History">
-        {!timeline.length && <T color={t.inkSoft}>{p.lastContactAt ? `You told us you last spoke ${p.lastContactApprox ? 'around ' : ''}${dateLabel(new Date(p.lastContactAt), now)}. Conversations you log will appear here.` : 'Conversations you log will appear here.'}</T>}
+        {!timeline.length && <T color={t.inkSoft}>{p.lastContactAt ? `You told us you ${lastVerb(p.lastContactMethod).toLowerCase().replace('last in touch', 'were last in touch')} ${p.lastContactApprox ? 'around ' : ''}${dateLabel(new Date(p.lastContactAt), now)}. Conversations you log will appear here.` : 'Conversations you log will appear here.'}</T>}
         {timeline.map((i) => (
           <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${OUT[i.outcome]}, ${dateLabel(new Date(i.at), now)}. Edit`} onPress={() => navigation.navigate('Log', { personId: p.id, interactionId: i.id })}
             style={{ flexDirection: 'row', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>

@@ -2,7 +2,7 @@
  * Recommendation engine. Pure functions: every input (clock, RNG, data) is passed in so it is fully testable.
  * See ARCHITECTURE.md § "Selection algorithm" for the weighting rationale.
  */
-import { ATTEMPTS, Interaction, LifeEvent, MEANINGFUL, Person, SelectionMode } from './types';
+import { ATTEMPTS, Interaction, LastMethod, LifeEvent, MEANINGFUL, Person, SelectionMode } from './types';
 import { DAY, daysBetween, nextBirthday } from './time';
 
 export type RNG = () => number;
@@ -21,6 +21,8 @@ export interface PersonState {
   /** Null when we genuinely don't know. We never make a date up. */
   lastContactAt: Date | null;
   approx: boolean;
+  /** How the last contact happened, when known (from the log, or what the user told us). */
+  lastMethod: LastMethod | null;
   daysSince: number | null;
   /** daysSince / cadence. Unknown history counts as UNKNOWN_RATIO. */
   ratio: number;
@@ -54,10 +56,14 @@ export function buildStates(ctx: Ctx): PersonState[] {
     const logged = lastMeaningful ? new Date(lastMeaningful.at) : null;
     let lastContactAt: Date | null = null;
     let approx = false;
-    if (logged && (!baseline || logged >= baseline)) lastContactAt = logged;
-    else if (baseline) {
+    let lastMethod: LastMethod | null = null;
+    if (logged && (!baseline || logged >= baseline)) {
+      lastContactAt = logged;
+      lastMethod = lastMeaningful!.outcome === 'message' ? 'text' : lastMeaningful!.outcome === 'in_person' ? 'in_person' : 'call';
+    } else if (baseline) {
       lastContactAt = baseline;
       approx = !!person.lastContactApprox;
+      lastMethod = person.lastContactMethod ?? null;
     }
     const daysSince = lastContactAt ? Math.max(0, daysBetween(lastContactAt, ctx.now)) : null;
     const ratio = daysSince === null ? UNKNOWN_RATIO : daysSince / Math.max(1, person.cadenceDays);
@@ -72,6 +78,7 @@ export function buildStates(ctx: Ctx): PersonState[] {
       person,
       lastContactAt,
       approx,
+      lastMethod,
       daysSince,
       ratio,
       due: daysSince === null || daysSince >= person.cadenceDays,

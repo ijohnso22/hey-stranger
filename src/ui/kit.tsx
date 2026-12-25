@@ -173,3 +173,5 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
     </Pressable>
   );
 }
+
+export const LAST_METHODS = [{ label: 'Call', value: 'call' as const }, { label: 'Text', value: 'text' as const }, { label: 'In person', value: 'in_person' as const }];

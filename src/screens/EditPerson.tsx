@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useStore } from '../data/store';
 import { DayPart, Method, Person, Priority } from '../domain/types';
 import { addDays } from '../domain/time';
-import { Btn, Chips, Chip, Field, Header, Screen, Section, T } from '../ui/kit';
+import { Btn, Chips, Chip, Field, Header, LAST_METHODS, Screen, Section, T } from '../ui/kit';
 import { useTheme } from '../theme/theme';
 import { ScreenProps } from '../nav';
 
@@ -47,6 +47,7 @@ export default function EditPerson({ navigation, route }: ScreenProps<'EditPerso
       // "Not sure" stores nothing: we would rather say we don't know than invent a date.
       body.lastContactAt = last < 0 ? undefined : addDays(new Date(), -last).toISOString();
       body.lastContactApprox = last >= 0;
+      if (last < 0) body.lastContactMethod = undefined;
     }
     if (existing) s.updatePerson(existing.id, body);
     else s.addPerson(body as Person);
@@ -72,6 +73,11 @@ export default function EditPerson({ navigation, route }: ScreenProps<'EditPerso
         <Section label="When did you last really talk?" style={{ marginTop: 6 }}>
           <Chips options={LAST} value={last} onChange={setLast} />
           <T v="caption" style={{ marginTop: 8 }}>A rough guess is fine. It will be shown as approximate.</T>
+        </Section>
+      )}
+      {((last !== undefined && last >= 0) || (last === undefined && !!existing?.lastContactAt)) && (
+        <Section label={existing?.lastContactAt && last === undefined ? 'How did you last connect?' : 'How was that?'} style={{ marginTop: 18 }}>
+          <Chips options={LAST_METHODS} value={f.lastContactMethod} onChange={(v) => up({ lastContactMethod: v === f.lastContactMethod ? undefined : v })} />
         </Section>
       )}
 

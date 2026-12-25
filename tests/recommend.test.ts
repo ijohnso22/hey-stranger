@@ -97,3 +97,12 @@ describe('modes', () => {
     expect(Date.now() - t).toBeLessThan(200);
   });
 });
+
+describe('how you last connected', () => {
+  it('uses what the user told us, until a logged conversation supersedes it', () => {
+    const p = person({ daysAgo: 30, lastContactMethod: 'text' });
+    expect(buildStates(ctx([p]))[0].lastMethod).toBe('text');
+    expect(buildStates(ctx([p], [talk(p, 5, { outcome: 'in_person' })]))[0].lastMethod).toBe('in_person');
+    expect(buildStates(ctx([person({ daysAgo: 30 })]))[0].lastMethod).toBeNull();
+  });
+});

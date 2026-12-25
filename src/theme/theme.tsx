@@ -32,6 +32,20 @@ export const DIRECTIONS: Record<'A' | 'B' | 'C', { name: string; blurb: string; 
   },
 };
 
+// Web app: the area behind the iOS status bar shows the page background, so keep it in step with the screen.
+let themeBg = '';
+let overrideBg: string | null = null;
+function paintPage() {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  const c = overrideBg ?? themeBg;
+  if (!c) return;
+  document.documentElement.style.backgroundColor = c;
+  document.body.style.backgroundColor = c;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', c); m.removeAttribute('media'); });
+}
+/** A full-bleed screen (e.g. the red welcome) can claim the page background; pass null to hand it back to the theme. */
+export function setPageBackground(color: string | null) { overrideBg = color; paintPage(); }
+
 const Ctx = createContext<Theme>({ ...DIRECTIONS.A.light, dark: false, serif: undefined, serifMedium: undefined, serifItalic: undefined, reduceMotion: false });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -56,6 +70,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       reduceMotion,
     };
   }, [system, direction, appearance, reduceMotion]);
+  useEffect(() => { themeBg = theme.bg; paintPage(); }, [theme.bg]);
   return <Ctx.Provider value={theme}>{children}</Ctx.Provider>;
 }
 export const useTheme = () => useContext(Ctx);

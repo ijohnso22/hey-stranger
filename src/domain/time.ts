@@ -104,3 +104,8 @@ export function fmtHHMM(s: string): string {
   return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+/** "Last spoke" / "Last texted" / "Last saw each other" — falls back to the neutral "Last in touch" when unknown. */
+export function lastVerb(method: 'call' | 'text' | 'in_person' | null | undefined): string {
+  return method === 'call' ? 'Last spoke' : method === 'text' ? 'Last texted' : method === 'in_person' ? 'Last saw each other' : 'Last in touch';
+}

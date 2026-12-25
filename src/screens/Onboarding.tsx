@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useStore } from '../data/store';
-import { Avatar, Btn, Chips, Field, Row, Screen, T } from '../ui/kit';
-import { useTheme } from '../theme/theme';
+import { Avatar, Btn, Chips, Field, LAST_METHODS, Row, Screen, T } from '../ui/kit';
+import { LastMethod } from '../domain/types';
+import { setPageBackground, useTheme } from '../theme/theme';
 import { ScheduleEditor } from './Settings';
 import { CADENCES } from './EditPerson';
 import { contactsSupported, pickContact } from '../services/contacts';
@@ -21,13 +22,17 @@ export default function Onboarding() {
   const [first, setFirst] = useState('');
   const [cadence, setCadence] = useState(30);
   const [last, setLast] = useState<number | undefined>();
+  const [how, setHow] = useState<LastMethod | undefined>();
   const mine = s.people.filter((p) => !p.isSample);
   const next = () => setStep(step + 1);
+  // On the red welcome screen, paint the area behind the status bar red too.
+  useEffect(() => { setPageBackground(step === 0 ? BRAND_RED : null); return () => setPageBackground(null); }, [step]);
   const finish = (sample: boolean) => { if (sample) s.loadSample(); s.set({ onboarded: true }); };
   const add = (p: { firstName: string; lastName?: string; phone?: string; photoUri?: string; birthday?: string }) => {
-    s.addPerson({ ...p, cadenceDays: cadence, lastContactAt: last !== undefined && last >= 0 ? addDays(new Date(), -last).toISOString() : undefined, lastContactApprox: last !== undefined && last >= 0 });
-    setFirst(''); setLast(undefined);
+    s.addPerson({ ...p, cadenceDays: cadence, lastContactAt: last !== undefined && last >= 0 ? addDays(new Date(), -last).toISOString() : undefined, lastContactApprox: last !== undefined && last >= 0, lastContactMethod: last !== undefined && last >= 0 ? how : undefined });
+    setFirst(''); setLast(undefined); setHow(undefined);
   };
+  const addTyped = () => { const [fn, ...rest] = first.trim().split(/\s+/); add({ firstName: fn, lastName: rest.join(' ') || undefined }); };
   const fromContacts = async () => {
     const c = await pickContact();
     if (c === 'denied') return notify('Contacts are off', 'No problem — type a name instead.');
@@ -62,7 +67,7 @@ export default function Onboarding() {
   }
   if (step === 2) {
     return (
-      <Screen footer={<><Btn title={mine.length ? 'Continue' : 'Continue without adding'} onPress={next} /></>}>
+      <Screen footer={<><Btn title={first.trim() ? `Add ${first.trim().split(' ')[0]} and continue` : mine.length ? 'Continue' : 'Continue without adding'} onPress={() => { if (first.trim()) addTyped(); next(); }} /></>}>
         <T v="label">2 of 4</T>
         <T v="display" style={{ marginTop: 8 }} accessibilityRole="header">Who don’t you want to lose touch with?</T>
         <T color={t.inkSoft} style={{ marginTop: 10, marginBottom: 22 }}>Start with two or three. You choose each person — {BRAND.name} never reads your whole address book.</T>
@@ -75,7 +80,13 @@ export default function Onboarding() {
               <Chips options={CADENCES} value={cadence} onChange={setCadence} />
               <T v="label" style={{ marginBottom: 8, marginTop: 18 }}>When did you last really talk?</T>
               <Chips options={[{ label: 'This week', value: 3 }, { label: '~1 month', value: 30 }, { label: '~3 months', value: 90 }, { label: '~6 months', value: 180 }, { label: 'A year+', value: 400 }, { label: 'Not sure', value: -1 }]} value={last} onChange={setLast} />
-              <Btn kind="secondary" title={`Add ${first.trim().split(' ')[0]}`} style={{ marginTop: 18 }} onPress={() => { const [fn, ...rest] = first.trim().split(/\s+/); add({ firstName: fn, lastName: rest.join(' ') || undefined }); }} />
+              {last !== undefined && last >= 0 && (
+                <>
+                  <T v="label" style={{ marginBottom: 8, marginTop: 18 }}>How was that?</T>
+                  <Chips options={LAST_METHODS} value={how} onChange={(v) => setHow(v === how ? undefined : v)} />
+                </>
+              )}
+              <Btn kind="secondary" title={`Add ${first.trim().split(' ')[0]}`} style={{ marginTop: 18 }} onPress={addTyped} />
             </>
           )}
           {!first.trim() && contactsSupported && <Btn kind="secondary" icon="book" title="Choose from my contacts" onPress={fromContacts} />}
